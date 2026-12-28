@@ -6,7 +6,7 @@ A 3D monster truck game for kids: a flame-painted truck with a husky in the back
 
 ## Play
 
-**In a browser:** open `Coopers Truck.html`. It is one self-contained file and needs no server or internet connection.
+**In a browser:** open `monsters.html`. It is one self-contained file and needs no server or internet connection.
 
 **In Blender (5.3):** open `monster_truck_mountain.blend` and press **DRIVE** or **KIDS** in the 3D viewport header. If the buttons are missing, open `drive.py` in the Scripting tab and press Run; Blender blocks scripts in files until you allow them.
 
@@ -33,7 +33,7 @@ A 3D monster truck game for kids: a flame-painted truck with a husky in the back
 | `drive.py` | The Blender game: physics, animals, sounds, controls |
 | `monster_truck_mountain.blend` | The built scene, with a copy of `drive.py` inside |
 | `browser source/` | The Three.js version, its exporter, bundler and physics test |
-| `Coopers Truck.html` | The built browser game (generated, do not edit) |
+| `monsters.html` | The built browser game (generated, do not edit) |
 
 ## Rebuild the browser game
 
@@ -43,7 +43,7 @@ Needs Node.js and Blender 5.3. Run from the repository root, with `blender` on y
 npm ci --prefix "browser source"
 blender -b monster_truck_mountain.blend --python "browser source/export_from_blender.py" -- "browser source/data"
 node "browser source/test_physics.mjs" "browser source/data"
-node "browser source/build.mjs" "browser source" "Coopers Truck.html"
+node "browser source/build.mjs" "browser source" "monsters.html"
 ```
 
 The export only reads the `.blend`. If just the JavaScript or `index.html` changed, existing exported data can be reused.
