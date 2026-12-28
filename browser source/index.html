@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Cooper's Truck</title>
+<meta name="claude:search" content="A 3D monster truck driving game for kids. Drive a flame-painted truck with a husky in the back along muddy mountain trails, over jumps and past animals, dinosaurs and Bigfoot. DRIVE mode has full steering; KIDS mode steers itself when you press space or touch the screen. Works with a keyboard or touch buttons.">
+<style>
+:root { --red: #c4200f; --deep: #7d0f06; --yellow: #ffc02e; --ink: #17100c; --cream: #fff4dc; --grass: #2f8f33; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #8fb7dc; color: var(--cream); font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+#view, #view canvas { position: fixed; inset: 0; display: block; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: none; }
+button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.layer { position: fixed; inset: 0; pointer-events: none; padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+.layer button { pointer-events: auto; }
+
+#menu { display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 16px; }
+h1 { margin: 2vh 0 0; text-align: center; font: 900 clamp(40px, min(11vw, 17vh), 128px)/.86 Impact, "Arial Black", sans-serif; letter-spacing: .02em; color: var(--yellow); -webkit-text-stroke: .11em var(--ink); paint-order: stroke fill; transform: rotate(-3deg); }
+h1 span { display: block; }
+h1 span + span { font-size: .8em; }
+.modes { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; width: 100%; }
+.mode { flex: 0 1 330px; min-height: 92px; padding: 14px 24px 16px; border-radius: 14px; text-align: left; background: var(--red); box-shadow: 0 7px 0 var(--deep), 0 14px 26px #0006; }
+.mode b { display: block; font: 900 40px/1 Impact, "Arial Black", sans-serif; letter-spacing: .03em; }
+.mode small { font-size: 16px; line-height: 1.3; }
+.mode:hover { filter: brightness(1.1); }
+.mode:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--deep); }
+#kids { background: var(--grass); box-shadow: 0 7px 0 #185a1c, 0 14px 26px #0006; }
+#kids:active { box-shadow: 0 2px 0 #185a1c; }
+#status { font-size: 20px; text-shadow: 0 2px 6px #000a; background: #17100c99; padding: 8px 18px; border-radius: 10px; text-align: center; }
+
+#hud { display: none; text-shadow: 0 2px 5px #000c; }
+#count { position: absolute; top: max(16px, env(safe-area-inset-top)); white-space: pre-wrap; font-weight: 700; }
+.drive #count { left: 22px; font-size: 18px; max-width: 48vw; }
+.drive #count.hot { color: #ff8a55; }
+.kids #count { left: 0; right: 0; text-align: center; font: 900 38px/1.1 Impact, "Arial Black", sans-serif; letter-spacing: .03em; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
+.kids #count.hot { color: var(--yellow); font-size: 62px; }
+#speed { position: absolute; left: 22px; bottom: max(44px, env(safe-area-inset-bottom)); color: var(--yellow); font-weight: 800; font-size: 22px; font-variant-numeric: tabular-nums; }
+#mph { font-size: 54px; line-height: 1; }
+#mud { margin-left: 14px; color: #d79a5c; opacity: 0; } #mud.show { opacity: 1; }
+#keys { position: absolute; left: 22px; bottom: 16px; font-size: 14px; }
+#tools { position: absolute; right: 16px; top: max(14px, env(safe-area-inset-top)); display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 46vw; }
+#tools button { min-height: 44px; padding: 0 14px; border-radius: 10px; background: #17100ca6; font-size: 15px; font-weight: 700; }
+#tools button:hover, #tools button.on { background: #17100ce6; }
+.pad { position: absolute; bottom: max(20px, env(safe-area-inset-bottom)); display: none; gap: 14px; }
+.pad.l { left: max(20px, env(safe-area-inset-left)); } .pad.r { right: max(20px, env(safe-area-inset-right)); align-items: flex-end; }
+.pad button { width: clamp(78px, 13vmin, 120px); height: clamp(78px, 13vmin, 120px); border-radius: 24px; background: #17100c99; border: 3px solid #fff4dc99; font-weight: 800; font-size: 19px; display: grid; place-items: center; }
+.pad button.on { background: var(--yellow); color: var(--ink); text-shadow: none; }
+.pad .gas { width: clamp(100px, 18vmin, 160px); height: clamp(100px, 18vmin, 160px); background: #2f8f33cc; }
+.pad svg { width: 46%; fill: currentColor; }
+#go { position: absolute; left: 50%; bottom: 14vh; translate: -50% 0; width: min(560px, 74vw); height: clamp(84px, 15vh, 130px); border-radius: 34px; background: var(--grass); box-shadow: 0 9px 0 #185a1c; font: 900 clamp(48px, 9vh, 80px)/1 Impact, "Arial Black", sans-serif; letter-spacing: .04em; opacity: 0; visibility: hidden; }
+#go.show { opacity: 1; visibility: visible; animation: beat 1.2s ease-in-out infinite; }
+@keyframes beat { 50% { scale: 1.06; } }
+@media (prefers-reduced-motion: reduce) { #go.show { animation: none; } }
+#grown { position: absolute; left: 22px; bottom: 14px; font-size: 13px; opacity: .85; }
+
+body:not(.menu) #menu { display: none; } body.loading #menu { display: flex; } body.loading .modes { display: none; } body.menu #status { display: none; }
+.drive #hud, .kids #hud { display: block; }
+.kids .d, .drive .k { display: none !important; }
+.touch .drive .pad { display: flex; } .touch #keys { display: none; }
+.touch #speed { top: 46px; bottom: auto; white-space: nowrap; }
+html:not(.touch) .t { display: none; }
+@media (max-width: 480px) { .pad { gap: 8px; } .pad.l { left: 14px; } .pad.r { right: 14px; } .pad button { width: 68px; height: 68px; font-size: 16px; } .pad .gas { width: 92px; height: 92px; } }
+@media (max-width: 1100px) { .touch #speed { top: 66px; } }
+@media (max-width: 720px) { .touch #speed { top: 150px; } .drive #count { top: 112px; font-size: 14px; max-width: 80vw; } #tools { max-width: none; left: 16px; } #tools button { padding: 0 10px; font-size: 13px; } .mode { min-height: 78px; } .kids #count { top: 74px; } }
+</style>
+</head>
+<body class="loading">
+<div id="view"></div>
+<main id="menu" class="layer">
+  <h1><span>COOPER'S</span><span>TRUCK</span></h1>
+  <div id="status" role="status">Loading the truck…</div>
+  <div class="modes">
+    <button id="drive" class="mode"><b>DRIVE</b><small>You steer. Jump, splash and smoosh.</small></button>
+    <button id="kids" class="mode"><b>KIDS</b><small>Press space or touch to go. It steers itself.</small></button>
+  </div>
+</main>
+<div id="hud" class="layer">
+  <div id="count" aria-live="off"></div>
+  <div id="speed" class="d"><span id="mph">0</span> mph<span id="mud">MUD!</span></div>
+  <div id="keys" class="d">W/S or ↑↓ gas and reverse &nbsp; A/D or ←→ steer &nbsp; Space brake &nbsp; R reset &nbsp; C camera &nbsp; E wipers &nbsp; H horn &nbsp; M sound &nbsp; Esc menu</div>
+  <div id="tools">
+    <button class="d t" data-hold="wipe">Wipers</button><button class="d t" data-hold="horn">Horn</button>
+    <button class="d t" data-tap="reset">Reset</button><button class="d t" data-tap="camera">Camera</button>
+    <button id="sound" class="d" data-tap="sound">Sound on</button><button class="d" data-tap="full">Full screen</button>
+    <button id="home">Menu</button>
+  </div>
+  <div class="pad l d"><button data-hold="left" aria-label="Steer left"><svg viewBox="0 0 10 10"><path d="M8 0v10L1 5z"/></svg></button><button data-hold="right" aria-label="Steer right"><svg viewBox="0 0 10 10"><path d="M2 0v10l7-5z"/></svg></button></div>
+  <div class="pad r d"><button data-hold="down">BACK</button><button class="gas" data-hold="up">GAS</button></div>
+  <button id="go" class="k">GO!</button>
+  <div id="grown" class="k">Grown-ups: hold Esc, or hold the Menu button, to stop</div>
+</div>
+<script type="text/plain" id="data">/*DATA*/</script>
+<script type="module">/*CODE*/</script>
+</body>
+</html>

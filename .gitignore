@@ -1,0 +1,8 @@
+# Blender's automatic backups
+*.blend[0-9]*
+
+# Browser build: installed packages and exported game data
+node_modules/
+browser source/data/
+
+__pycache__/
